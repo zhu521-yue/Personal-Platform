@@ -1,0 +1,201 @@
+:root {
+  color-scheme: light;
+  font-family: "PingFang SC", "Microsoft YaHei UI", "Microsoft YaHei", system-ui, sans-serif;
+  color: #38261e;
+  --backdrop: #ffeedc;
+  --art-opacity: .60;
+  background: var(--backdrop);
+  --accent: #924313;
+  --line: #dcb690;
+  --muted: #76533b;
+  --error: #aa3023;
+}
+* { box-sizing: border-box; }
+[hidden] { display: none !important; }
+body, h1, h2, p { margin: 0; }
+body { font-size: 15px; line-height: 1.5; }
+button, input { font: inherit; color: inherit; }
+button {
+  cursor: pointer;
+  border: 0;
+  padding: 0;
+  background: transparent;
+  transition: color .15s, box-shadow .15s, background-color .15s, border-color .15s;
+}
+button:disabled { cursor: wait; opacity: .65; }
+button:focus-visible { outline: 3px solid #b85517; outline-offset: 4px; }
+.symbols { position: absolute; width: 0; height: 0; }
+.page {
+  position: relative;
+  isolation: isolate;
+  min-height: 100vh;
+  display: flex;
+  justify-content: flex-end;
+  align-items: center;
+  padding: 24px clamp(28px, 40vw - 440px, 10vw) 24px 4%;
+  background: var(--backdrop);
+}
+/* 只淡化底图，文字和输入控件始终保持独立的对比度。 */
+.page::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  pointer-events: none;
+  background:
+    radial-gradient(ellipse 58% 82% at 51% 30%, transparent 5%, #f5d2bf4d 42%, #f5d2bf99 100%),
+    url("assets/qianrenxue.png") 50% 26% / cover no-repeat;
+  opacity: var(--art-opacity);
+  filter: brightness(1.1) saturate(1.55);
+}
+.panel, dialog {
+  border: 1px solid #bb7e48ad;
+  background: #fff7ed;
+  box-shadow: 0 14px 44px #87400814, inset 0 0 0 1px #ffffffbc;
+  border-radius: 15px;
+}
+.panel {
+  width: min(100%, 440px);
+  padding: 40px 43px 33px;
+  background: linear-gradient(145deg, #fff9efbd, #fff2e293);
+  backdrop-filter: blur(4px);
+}
+.brand {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  font-size: 33px;
+  font-weight: 700;
+  letter-spacing: .055em;
+  color: #3e260f;
+  line-height: 1.25;
+}
+.mode {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  gap: 14px;
+  font-size: 15px;
+  font-weight: 500;
+  color: #835333;
+  letter-spacing: .15em;
+  margin: 12px 0 28px;
+}
+.mode::before, .mode::after {
+  content: "";
+  width: 52px;
+  height: 7px;
+  background: linear-gradient(90deg, transparent, #d79956) left center/90% 1px no-repeat,
+    #d79956;
+  clip-path: polygon(0 42%, 87% 42%, 93% 0, 100% 50%, 93% 100%, 87% 58%, 0 58%);
+}
+.mode::after { transform: scaleX(-1); }
+.field + .field { margin-top: 18px; }
+.label-line, .entry { display: flex; align-items: center; }
+.label-line { justify-content: space-between; }
+label { font-size: 14px; font-weight: 600; }
+.entry {
+  margin-top: 8px;
+  gap: 11px;
+  padding-left: 15px;
+  border: 1px solid var(--line);
+  border-radius: 11px;
+  color: #8a7566;
+  background: #fffdf9de;
+  transition: border-color .15s, box-shadow .15s;
+}
+.entry:focus-within { border-color: #cf7131; box-shadow: 0 0 0 3px #f18c2421; }
+.entry:has([aria-invalid="true"]) { border-color: var(--error); }
+.entry svg {
+  width: 20px;
+  height: 20px;
+  flex-shrink: 0;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.65;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+.entry input {
+  flex: 1;
+  height: 48px;
+  min-width: 0;
+  padding: 0 8px 0 0;
+  outline: 0;
+  color: #36251b;
+  border: 0;
+  background: transparent;
+}
+.entry input::placeholder { color: #988c82; font-size: 14px; }
+.reveal, .close { display: grid; place-items: center; width: 46px; height: 46px; }
+.reveal:hover, .close:hover { color: var(--accent); }
+.link { color: var(--accent); font-weight: 600; }
+.link:hover { text-decoration: underline; text-underline-offset: 4px; }
+.help { font-size: 13px; font-weight: 400; }
+.error, .feedback { font-size: 13px; color: var(--error); margin-top: 6px; }
+.error:empty, .feedback:empty { display: none; }
+.primary {
+  margin-top: 26px;
+  display: block;
+  width: 100%;
+  color: white;
+  font-size: 17px;
+  letter-spacing: .15em;
+  padding-left: .15em;
+  font-weight: 600;
+  height: 50px;
+  background: linear-gradient(105deg, #b26329, #964518);
+  box-shadow: 0 5px 14px #97451724, inset 0 1px 0 #ffffff30;
+  border-radius: 11px;
+}
+.primary:enabled:hover { background: linear-gradient(105deg, #a1551f, #893a0d); box-shadow: 0 7px 16px #a147212b; }
+.primary:enabled:active { box-shadow: inset 0 3px 6px #8b300e4d; }
+.divider {
+  display: flex;
+  gap: 16px;
+  align-items: center;
+  margin: 27px 0 19px;
+  font-size: 13px;
+  color: var(--muted);
+}
+.divider::before, .divider::after { content: ""; height: 1px; flex: 1; background: var(--line); }
+.feishu-login {
+  width: 100%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 9px;
+  height: 48px;
+  background: #ffffffbd;
+  border: 1px solid var(--line);
+  border-radius: 11px;
+  font-size: 14px;
+}
+.feishu-login:enabled:hover { background: #fff; border-color: #d2a37e; box-shadow: 0 3px 8px #7e440d0a; }
+.switch { margin-top: 26px; color: var(--muted); text-align: center; font-size: 14px; }
+.switch .link { margin-left: 5px; }
+dialog { padding: 32px; width: min(375px, 90vw); color: inherit; }
+dialog::backdrop { background: #38200e54; backdrop-filter: blur(4px); }
+.close { position: absolute; right: 8px; top: 7px; font-size: 25px; color: var(--muted); }
+dialog h2 { font-size: 21px; padding-right: 20px; }
+#dialog-body, .description { margin-top: 16px; font-size: 14px; color: #674e3c; line-height: 1.8; white-space: pre-line; }
+dialog .primary { font-size: 15px; height: 44px; }
+.welcome { text-align: center; overflow-wrap: anywhere; }
+@media (min-width: 1700px) {
+  .panel { width: 468px; padding: 48px 48px 40px; }
+}
+@media (max-width: 1200px) {
+  .page::before { background-position: center, 59% 26%; }
+  .panel { width: clamp(350px, 39vw, 420px); padding-inline: 32px; }
+}
+@media (max-height: 730px) {
+  .panel { padding-block: 28px; }
+  .mode { margin-block: 6px 18px; }
+  .field + .field { margin-top: 14px; }
+  .primary, .divider, .switch { margin-top: 20px; }
+  .divider { margin-bottom: 15px; }
+}
+@media (prefers-reduced-motion: reduce) {
+  * { transition: none; }
+}

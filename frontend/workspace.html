@@ -1,0 +1,101 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="referrer" content="no-referrer">
+  <title>锋锋工作台</title>
+  <link rel="icon" href="data:,">
+  <link rel="stylesheet" href="style.css">
+  <link rel="stylesheet" href="workspace.css">
+  <script src="auth.js" defer></script>
+  <script src="workspace.js" defer></script>
+</head>
+<body>
+  <div class="page desktop">
+    <section id="session" class="panel welcome" aria-label="登录状态">
+      <p class="description" id="status" role="status">正在确认登录状态…</p>
+      <button type="button" id="retry" class="primary" hidden>重新验证</button>
+      <p class="switch" hidden><a class="link" href="./">返回登录页</a></p>
+    </section>
+
+    <div id="workspace" hidden>
+      <nav class="sidebar" aria-label="工作台导航">
+        <h1>锋锋工作台</h1>
+        <div class="menu-groups">
+          <div class="menu-list tools" role="group" aria-label="工作台功能">
+            <button type="button">
+              <svg aria-hidden="true" viewBox="0 0 24 24"><path d="M12 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h9l5 5v2M14 3v5h5M7 9h3M7 13h3"/><circle cx="16.5" cy="15.5" r="3.5"/><path d="m19 18 3 3"/></svg>
+              论文精读
+            </button>
+            <button type="button">
+              <svg aria-hidden="true" viewBox="0 0 24 24"><rect x="4" y="7" width="16" height="13" rx="4"/><path d="M12 7V3H9M2 12v3m20-3v3M9 12v2m6-2v2m-5 3h4"/></svg>
+              个人助手
+            </button>
+            <button type="button">
+              <svg aria-hidden="true" viewBox="0 0 24 24"><path d="M5 8h14l1.4 11a2 2 0 0 1-2 2H5.6a2 2 0 0 1-2-2L5 8Zm3 2V7a4 4 0 0 1 8 0v3"/></svg>
+              电商助手
+            </button>
+            <button type="button">
+              <svg aria-hidden="true" viewBox="0 0 24 24"><path d="M3 4v16h18M6 14l5-5 4 3 6-7m-5 0h5v5"/></svg>
+              金融助手
+            </button>
+            <button type="button">
+              <svg aria-hidden="true" viewBox="0 0 24 24"><rect x="2.5" y="7" width="19" height="14" rx="2.5"/><path d="M8 7V5a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2M2.5 12q9.5 4 19 0M12 13v3"/></svg>
+              副业助手
+            </button>
+          </div>
+          <hr>
+          <div class="menu-list settings" role="group" aria-label="知识库与设置">
+            <button type="button">
+              <svg aria-hidden="true" viewBox="0 0 24 24"><path d="M12 6Q8 3 2 4v15q6-1 10 2 4-3 10-2V4q-6-1-10 2Zm0 0v15"/></svg>
+              个人知识库
+            </button>
+            <button type="button">
+              <svg aria-hidden="true" viewBox="0 0 24 24"><path d="M4 6h5m4 0h7M4 12h11m4 0h1M4 18h2m4 0h10"/><circle cx="11" cy="6" r="2"/><circle cx="17" cy="12" r="2"/><circle cx="8" cy="18" r="2"/></svg>
+              模型配置
+            </button>
+          </div>
+        </div>
+        <button type="button" id="account" aria-haspopup="dialog">
+          <svg class="avatar" aria-hidden="true" viewBox="0 0 24 24"><circle cx="12" cy="8" r="3.5"/><path d="M5 20v-1a5 5 0 0 1 5-5h4a5 5 0 0 1 5 5v1"/></svg>
+          <span id="account-name" dir="auto"></span>
+          <svg class="chevron" aria-hidden="true" viewBox="0 0 24 24"><path d="m9 5 7 7-7 7"/></svg>
+        </button>
+      </nav>
+
+      <main class="domains" aria-label="领域动态">
+        <section class="domain" aria-labelledby="finance">
+          <h2 id="finance">金融领域</h2>
+          <p>每日最新 10 篇论文及热门事件（如有）</p>
+        </section>
+        <section class="domain" aria-labelledby="law">
+          <h2 id="law">法律领域</h2>
+          <p>每日最新 10 篇论文及热门事件（如有）</p>
+        </section>
+        <section class="domain" aria-labelledby="ai">
+          <h2 id="ai">AI 领域</h2>
+          <p>每日最新 10 篇论文及热门事件（如有）</p>
+          <p>关注大模型厂商最新工作论文</p>
+        </section>
+        <section class="domain" aria-labelledby="ml">
+          <h2 id="ml">机器学习领域</h2>
+          <p>每日最新 10 篇论文及热门事件（如有）</p>
+          <p>关注大模型厂商最新工作论文</p>
+        </section>
+      </main>
+    </div>
+  </div>
+
+  <dialog aria-labelledby="dialog-title">
+    <form method="dialog">
+      <button type="submit" class="close" aria-label="关闭">×</button>
+      <h2 id="dialog-title"></h2>
+      <p id="dialog-body"></p>
+      <p role="alert" class="feedback"></p>
+      <button type="button" class="primary" id="logout" hidden>退出登录</button>
+      <button type="submit" class="primary" id="dismiss">知道了</button>
+    </form>
+  </dialog>
+</body>
+</html>

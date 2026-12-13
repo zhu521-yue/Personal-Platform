@@ -1,0 +1,94 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="referrer" content="no-referrer">
+  <meta name="theme-color" content="#fff3de">
+  <title>登录 · 锋锋工作台</title>
+  <link rel="icon" href="data:,">
+  <link rel="stylesheet" href="style.css">
+  <script src="auth.js" defer></script>
+  <script src="login.js" defer></script>
+</head>
+<body>
+  <svg class="symbols" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+    <symbol viewBox="0 0 24 24" id="user">
+      <circle cx="12" cy="7.5" r="4"/>
+      <path d="M4.3 21v-1.5A5.5 5.5 0 0 1 9.8 14h4.4a5.5 5.5 0 0 1 5.5 5.5V21"/>
+    </symbol>
+    <symbol viewBox="0 0 24 24" id="lock">
+      <rect x="4.5" y="10" width="15" height="11.5" rx="2.5"/>
+      <path d="M7.5 10V7a4.5 4.5 0 0 1 9 0v3M12 14.5V17"/>
+    </symbol>
+    <symbol viewBox="0 0 24 24" id="visible">
+      <path d="M2 12s3.3-7 10-7 10 7 10 7-3.3 7-10 7S2 12 2 12Z"/>
+      <circle cx="12" cy="12" r="3"/>
+    </symbol>
+    <symbol viewBox="0 0 24 24" id="concealed">
+      <path d="M2 12s3.3-7 10-7 10 7 10 7-3.3 7-10 7S2 12 2 12Z"/>
+      <circle cx="12" cy="12" r="3"/><path d="m3 3 18 18"/>
+    </symbol>
+  </svg>
+  <main class="page">
+    <section class="panel" aria-labelledby="brand">
+      <h1 id="brand" class="brand">锋锋工作台</h1>
+      <h2 class="mode" id="mode">账号登录</h2>
+      <noscript>请启用 JavaScript 后再登录。</noscript>
+      <form id="account-form" method="post" novalidate aria-labelledby="mode">
+        <div class="field">
+          <label for="username">账号</label>
+          <div class="entry">
+            <svg aria-hidden="true"><use href="#user"/></svg>
+            <input id="username" name="username" required autocomplete="username" autocapitalize="none"
+                   placeholder="请输入账号" spellcheck="false" aria-describedby="username-error">
+          </div>
+          <p id="username-error" class="error"></p>
+        </div>
+        <div class="field">
+          <div class="label-line">
+            <label for="password">密码</label>
+            <button class="link help" type="button" id="help">登录帮助</button>
+          </div>
+          <div class="entry">
+            <svg aria-hidden="true"><use href="#lock"/></svg>
+            <input id="password" name="password" type="password" autocomplete="current-password" required
+                   placeholder="请输入密码" aria-describedby="password-error">
+            <button type="button" class="reveal" aria-label="显示密码" aria-controls="password">
+              <svg aria-hidden="true"><use href="#concealed"/></svg>
+            </button>
+          </div>
+          <p id="password-error" class="error"></p>
+        </div>
+        <div class="field" id="confirm-field" hidden>
+          <label for="confirm">确认密码</label>
+          <div class="entry">
+            <svg aria-hidden="true"><use href="#lock"/></svg>
+            <input id="confirm" type="password" autocomplete="new-password" placeholder="请再次输入密码"
+                   aria-describedby="confirm-error" disabled>
+            <button type="button" class="reveal" aria-label="显示确认密码" aria-controls="confirm">
+              <svg aria-hidden="true"><use href="#concealed"/></svg>
+            </button>
+          </div>
+          <p id="confirm-error" class="error"></p>
+        </div>
+        <p class="feedback" id="feedback" role="alert"></p>
+        <button class="primary" id="submit" type="submit" disabled>登录</button>
+      </form>
+      <div class="divider" id="divider">其他登录方式</div>
+      <button type="button" data-provider="feishu" class="feishu-login">
+        <img src="assets/feishu.svg" width="24" height="24" alt="">飞书登录
+      </button>
+      <p class="switch"><span id="switch-label">还没有账号？</span><button type="button" class="link" id="switch">立即注册</button></p>
+    </section>
+  </main>
+  <dialog aria-labelledby="dialog-title" aria-describedby="dialog-body">
+    <form method="dialog">
+      <button class="close" aria-label="关闭" value="cancel">×</button>
+      <h2 id="dialog-title"></h2>
+      <p id="dialog-body"></p>
+      <button class="primary" id="dialog-action" value="ok">知道了</button>
+    </form>
+  </dialog>
+</body>
+</html>

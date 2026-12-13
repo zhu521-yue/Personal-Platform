@@ -1,0 +1,16 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" fill="none">
+  <defs>
+    <linearGradient id="fire" x1="9" x2="51" y1="54" y2="1" gradientUnits="userSpaceOnUse">
+      <stop stop-color="#ba440e"/>
+      <stop offset=".48" stop-color="#ed7723"/>
+      <stop offset="1" stop-color="#ffbd4e"/>
+    </linearGradient>
+  </defs>
+  <g fill="url(#fire)">
+    <path d="M28 45C4 40 9 20 1 8c11 5 18 12 22 24C18 8 44 13 57 1 50 21 22 19 28 45Z"/>
+    <path d="M30 38C28 19 49 25 58 14c-2 13-20 12-28 24Z"/>
+    <path d="M6 59c15-4 24-13 30-22 5-7 12-9 18-6l8 4c-11 0-13 2-20 11C35 54 26 58 17 57l9-4c-6 4-13 6-20 6Z"/>
+    <path d="M3 31c5 7 12 11 22 14-9 4-18-1-22-14Z"/>
+  </g>
+  <circle cx="50" cy="33" r="1.2" fill="#fff6cd"/>
+</svg>

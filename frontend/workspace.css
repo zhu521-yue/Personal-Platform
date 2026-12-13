@@ -1,0 +1,259 @@
+/* 桌面布局以参考图的 1586 × 992 画布为基准。 */
+.desktop {
+  --edge: #bb713acd;
+  --glow: inset 0 0 0 1px #fffcf287, 0 0 0 1px #fff7ec66;
+  --rail: clamp(17px, 1.38vw, 28px);
+  min-width: 960px;
+  min-height: 580px;
+  height: 100vh;
+  padding: 0;
+  justify-content: center;
+  color: #2c190a;
+  background: radial-gradient(ellipse at 50% 38%, #fff1d9, #ffe6ce 52%, #f9deca);
+}
+
+/* 上方留出光晕，原图等比缩放，避免面板标题压到人物。 */
+.desktop::before {
+  inset: 10% 0 0 -2%;
+  background:
+    radial-gradient(ellipse 56% 87% at 50% 32%, transparent 13%, #f9d4bd50 56%, #fbe0cbc9 100%),
+    url("assets/qianrenxue.png") center 12% / cover no-repeat;
+  mask-image: linear-gradient(transparent, #000 14%, #000 95%, #0008);
+  opacity: .66;
+  filter: brightness(1.075) saturate(1.68);
+}
+.desktop::after {
+  content: "";
+  position: absolute;
+  inset: 0 0 auto;
+  height: 23%;
+  z-index: -1;
+  background: url("assets/qianrenxue.png") center top / cover no-repeat;
+  mask-image: linear-gradient(#000, transparent);
+  opacity: .2;
+  filter: brightness(1.18) saturate(1.6);
+  pointer-events: none;
+}
+
+#workspace {
+  width: 100%;
+  height: 100%;
+  display: grid;
+  grid-template-columns: clamp(190px, 16.67vw, 360px) 1fr;
+}
+
+.sidebar {
+  --inset: clamp(10px, 1vw, 22px);
+  --row: clamp(44px, 7.2vh, 86px);
+  --gap: clamp(4px, .7vh, 10px);
+  --line: 1px solid #b6743c52;
+  display: grid;
+  grid-template-rows: auto minmax(0, 1fr) auto;
+  grid-template-columns: minmax(0, 1fr);
+  min-height: 0;
+  border-right: var(--line);
+  background: linear-gradient(165deg, #fff5e4a6, #ffedda80 66%, #ffefdaa6);
+  color: #452812;
+  font-size: clamp(16px, 1.22vw, 25px);
+  font-weight: 500;
+}
+
+.sidebar h1 {
+  display: grid;
+  place-items: center;
+  height: clamp(68px, 11.2vh, 124px);
+  margin-inline: var(--inset);
+  border-bottom: var(--line);
+  color: #412507;
+  font-size: clamp(24px, 1.75vw, 36px);
+  letter-spacing: .055em;
+  font-weight: 650;
+}
+
+.sidebar button {
+  display: flex;
+  align-items: center;
+  gap: .78em;
+  min-width: 0;
+  width: 100%;
+  padding-inline: .85em;
+  border-radius: 10px;
+  text-align: left;
+  letter-spacing: .02em;
+}
+.sidebar svg {
+  flex: none;
+  width: 1.25em;
+  height: 1.25em;
+  color: #79461f;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.7;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+.sidebar button:hover, .sidebar button:focus-visible {
+  background-color: #f8d69899;
+  color: #773909;
+}
+.sidebar button:active { background-color: #edbc78a1; }
+.sidebar button:focus-visible { outline-offset: -3px; }
+
+/* 功能区显示五行，设置区用满分隔线到账号之间的空间。新增入口不挤占另一组。 */
+.menu-groups {
+  --scroll-width: clamp(13px, .8vw, 16px);
+  --scroll-inset: clamp(4px, .38vw, 9px);
+  position: relative;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  grid-template-rows: calc(5 * var(--row) + 4 * var(--gap)) 1px minmax(0, 1fr);
+  min-height: 0;
+  gap: clamp(10px, 1.8vh, 24px);
+  padding-block: clamp(10px, 2vh, 28px) clamp(6px, .85vh, 12px);
+}
+/* Chrome 不绘制无溢出时的原生滑块。底轨对齐各自的网格行，始终可见。 */
+.menu-groups::before, .menu-groups::after {
+  content: "";
+  position: absolute;
+  grid-column: 1;
+  inset-block: 3px;
+  right: calc(var(--scroll-inset) + 3px);
+  width: calc(var(--scroll-width) - 6px);
+  border-radius: 99px;
+  background: #df9f54a1;
+  pointer-events: none;
+}
+.menu-groups::before { grid-row: 1 / 2; }
+.menu-groups::after { grid-row: 3 / 4; }
+.menu-groups hr {
+  margin: 0 var(--inset);
+  border: 0;
+  border-top: var(--line);
+}
+.menu-list {
+  z-index: 1;
+  display: grid;
+  grid-auto-rows: var(--row);
+  align-content: start;
+  gap: var(--gap);
+  min-height: 0;
+  margin-right: var(--scroll-inset);
+  padding-inline: var(--inset) 4px;
+  overflow-x: hidden;
+  overflow-y: scroll;
+  overscroll-behavior-y: contain;
+  scrollbar-gutter: stable;
+}
+/* 原生滑块按内容比例缩放，支持拖动、点击轨道和滚轮操作。 */
+.menu-list::-webkit-scrollbar { width: var(--scroll-width); }
+.menu-list::-webkit-scrollbar-thumb {
+  min-height: 32px;
+  border: 3px solid transparent;
+  border-radius: 99px;
+  background-clip: padding-box;
+  background-color: #b66b29e8;
+}
+.menu-list::-webkit-scrollbar-thumb:hover { background-color: #a85b1e; }
+.menu-list::-webkit-scrollbar-thumb:active { background-color: #874311; }
+
+#account {
+  position: relative;
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr) auto;
+  width: auto;
+  margin: 0 var(--inset) clamp(8px, 1.4vh, 18px);
+  height: clamp(60px, 8.8vh, 102px);
+  padding-inline: .5em;
+  gap: .65em;
+  font-size: .96em;
+}
+#account::before {
+  content: "";
+  position: absolute;
+  inset: 0 0 auto;
+  border-top: var(--line);
+}
+#account .avatar {
+  width: 2.05em;
+  height: 2.05em;
+  padding: .36em;
+  border: 1px solid #d2965f80;
+  border-radius: 50%;
+  background: linear-gradient(145deg, #fff6dd, #f6cf9f);
+}
+#account .chevron { width: .95em; height: .95em; }
+#account-name {
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.domains {
+  min-width: 0;
+  min-height: 0;
+  display: grid;
+  grid-template-columns: minmax(0, 48.4fr) minmax(0, 51.6fr);
+  grid-template-rows: minmax(0, 50.5fr) minmax(0, 49.5fr);
+  gap: 3.65vh 5.6vw;
+  padding: 4.9vh 3.4vw 5.55vh 2.2vw;
+}
+.domain {
+  position: relative;
+  overflow-y: auto;
+  scrollbar-color: #dd9d69 transparent;
+  scrollbar-width: thin;
+  padding: .6vh calc(var(--rail) + .9vw) 1em .9vw;
+  background: #fff5e51a;
+  border: 1px solid var(--edge);
+  border-radius: 9px;
+  box-shadow: var(--glow);
+  font-size: clamp(14px, 1.13vw, 24px);
+  font-weight: 500;
+  -webkit-text-stroke: .038em;
+  color: #271605;
+  line-height: 1.6;
+  text-shadow: 0 1px 2px #fff7e8b3;
+}
+.domain h2 {
+  font-size: 1.4em;
+  font-weight: inherit;
+  line-height: 1.45;
+  letter-spacing: .02em;
+}
+
+/* 右侧细描边和短金色装饰随容器缩放，不拦截滚动或点击。 */
+.domain::after {
+  content: "";
+  box-sizing: border-box;
+  position: absolute;
+  pointer-events: none;
+  inset: 3px 0 3px auto;
+  width: var(--rail);
+  border-left: 1px solid var(--edge);
+  box-shadow: inset 1px 0 #fff8ecad;
+}
+.domain::before {
+  content: "";
+  position: absolute;
+  top: 3%;
+  right: calc(var(--rail) * .24);
+  width: calc(var(--rail) * .44);
+  height: 13.5%;
+  background: #db9559a8;
+  border-radius: 10px;
+  pointer-events: none;
+}
+
+#session { color: var(--muted); }
+#session .description { margin: 0; }
+#dialog-body { overflow-wrap: anywhere; }
+
+@media (min-aspect-ratio: 2/1) {
+  .desktop::before {
+    background-size: 100% 100%, auto 100%;
+    mask-image: linear-gradient(transparent, #000 17%, #000 92%, #0007),
+      linear-gradient(90deg, transparent calc(50% - 90vh), #000 calc(50% - 61vh),
+        #000 calc(50% + 61vh), transparent calc(50% + 90vh));
+    mask-composite: intersect;
+  }
+}
