@@ -5,37 +5,27 @@ from contextlib import asynccontextmanager
 from fastapi import FastAPI, Request
 from fastapi.exceptions import RequestValidationError
 from fastapi.responses import JSONResponse
-from sqlalchemy import create_engine, text
-from sqlalchemy.engine import make_url
 from sqlalchemy.exc import SQLAlchemyError
-from sqlalchemy.orm import sessionmaker
 
 from backend.common.config import GATEWAY_SECRET, require_keys
-from backend.setup_db import database_url
-from .controller.accounts import router
-from .controller.feishu import router as feishu_router
-from .service.accounts import AccountError, AccountService
-from .service.feishu import FeishuLogin
+from backend.service.auth.accounts import AccountError, AccountService
+from backend.service.auth.feishu import FeishuLogin
+
+from .accounts import router as accounts_router
+from .feishu import router as feishu_router
 
 
 @asynccontextmanager
 async def lifespan(app: FastAPI):
     require_keys()
-    url = make_url(database_url()).set(drivername="postgresql+psycopg")
-    engine = create_engine(url, pool_pre_ping=True, pool_timeout=4,
-                           connect_args={"connect_timeout": 4}, hide_parameters=True)
-    try:
-        with engine.connect() as conn:
-            conn.execute(text("SELECT id FROM auth.users LIMIT 0"))
-        app.state.accounts = AccountService(sessionmaker(engine))
-        app.state.feishu = FeishuLogin(app.state.accounts)
+    with AccountService.open() as accounts:
+        app.state.accounts = accounts
+        app.state.feishu = FeishuLogin(accounts)
         yield
-    finally:
-        engine.dispose()
 
 
 app = FastAPI(lifespan=lifespan, redirect_slashes=False, openapi_url=None)
-app.include_router(router)
+app.include_router(accounts_router)
 app.include_router(feishu_router)
 
 

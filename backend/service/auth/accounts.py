@@ -1,3 +1,4 @@
+from contextlib import contextmanager
 from dataclasses import dataclass
 from datetime import UTC, datetime, timedelta
 from threading import Lock
@@ -8,9 +9,11 @@ from sqlalchemy.orm import Session, sessionmaker
 
 from backend.common.config import SESSION_SECONDS
 from backend.common.security import read_public_key, verify_access
-from ..mapper import accounts as mapper
-from ..mapper import feishu
-from ..model.account import Device, FeishuIdentity, Login, Registration, User
+from backend.mapper.auth import accounts as mapper
+from backend.mapper.auth import feishu
+from backend.mapper.auth.database import session_factory
+from backend.model.auth.account import Device, FeishuIdentity, Login, Registration, User
+
 from .credentials import Passwords, Signer, Tokens, digest
 
 
@@ -73,6 +76,12 @@ class AccountService:
         self.signer = Signer()
         self.passwords = Passwords()
         self.limit = LoginLimit()
+
+    @classmethod
+    @contextmanager
+    def open(cls):
+        with session_factory() as sessions:
+            yield cls(sessions)
 
     def _issue(self, db: Session, device: Device, now: datetime) -> Tokens:
         tokens = self.signer.issue(device, now)

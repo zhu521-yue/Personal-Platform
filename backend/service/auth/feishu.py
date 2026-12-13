@@ -11,8 +11,9 @@ import httpx
 from dotenv import dotenv_values
 
 from backend.common.config import PRIVATE_DIR
-from ..mapper import feishu as mapper
-from ..model.account import FeishuIdentity
+from backend.mapper.auth import feishu as mapper
+from backend.model.auth.account import FeishuIdentity
+
 from .accounts import AccountService, LoginResult
 from .credentials import digest
 

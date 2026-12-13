@@ -1,4 +1,4 @@
-# 锋锋工作台 · 本地账号与飞书登录运行和验收
+# 锋锋工作台 · 登录与工作台运行和验收
 
 本地账号可以独立使用。飞书登录还需在飞书后台配置应用并用真实账号验证，详见[第 6 节](#6-飞书登录配置与验收)。认证流程见[开发设计](development.md)，界面与预览模式见[前端设计](frontend.md)。
 
@@ -30,16 +30,17 @@ docker compose --env-file docker/.env -f docker/compose.yaml ps postgres
 
 ## 2. 启动服务
 
-**日常运行**　数据库就绪后，可一次启动认证服务、网关和前端。
+**日常运行**　数据库就绪后，可一次启动认证服务、工作台服务、网关和前端。
 
 ```powershell
 .\.venv\Scripts\python.exe -m backend.run_local
 ```
 
-**分别调试**　如果要独立重启某个进程，不要同时使用上面的启动器。在三个终端分别执行以下三条命令，从上到下依次启动认证服务、网关、静态前端。每个终端都从项目根目录运行。
+**分别调试**　如果要独立重启某个进程，不要同时使用上面的启动器。在四个终端分别执行以下四条命令，从上到下依次启动认证服务、工作台服务、网关、静态前端。每个终端都从项目根目录运行。
 
 ```powershell
-.\.venv\Scripts\python.exe -m uvicorn backend.services.auth_service.main:app --host 127.0.0.1 --port 8001 --no-proxy-headers --no-access-log
+.\.venv\Scripts\python.exe -m uvicorn backend.control.auth.main:app --host 127.0.0.1 --port 8001 --no-proxy-headers --no-access-log
+.\.venv\Scripts\python.exe -m uvicorn backend.control.workspace.main:app --host 127.0.0.1 --port 8009 --no-proxy-headers --no-access-log
 .\.venv\Scripts\python.exe -m uvicorn backend.gateway.main:app --host 127.0.0.1 --port 8000 --no-proxy-headers --no-access-log
 python -m http.server 3000 --bind 127.0.0.1 --directory frontend
 ```
@@ -61,7 +62,7 @@ python -m http.server 3000 --bind 127.0.0.1 --directory frontend
 
 1. 在没有本站登录记录的窗口打开登录页。`GET /api/auth/me` 返回 401 后，前端只尝试一次 `POST /api/auth/refresh`。两者均为 401 表示未登录，应停留在登录表单。
 2. 点击“立即注册”，填写未使用的账号和符合要求的密码。两次密码不一致时应提示错误并阻止提交。修正后注册成功应返回 201，自动进入 `/workspace.html`，`/me` 返回 200。
-3. 对照[工作台参考图](../exec-c39151d3-dc7b-4997-b979-d7236f64c5d0.png)，检查左侧上方五个、下方三个入口，右侧两行两列依次显示金融、法律、AI、机器学习领域的标题和说明。左下角显示本地用户名，其余七个入口点击后提示暂未开放。
+3. 对照[工作台参考图](../exec-c39151d3-dc7b-4997-b979-d7236f64c5d0.png)，检查左侧上方五个、下方三个入口，右侧两行两列依次显示金融、法律、AI、机器学习领域的论文与动态。左下角显示本地用户名，其余七个入口点击后提示暂未开放。
 4. 保持登录状态重新打开登录页，应直接进入工作台。等待短期访问令牌过期后刷新，预期依次看到 `/me` 401、`/refresh` 204、`/me` 200。点击左下角用户名，确认弹窗显示完整账号。
 5. 点击“退出登录”应收到 204 并回到登录页。重新访问工作台或按后退键均不能展示之前的用户资料。
 6. 使用错误密码登录应提示账号或密码错误。输入正确密码后登录应返回 200 并自动进入同一工作台。
@@ -104,7 +105,7 @@ python -m http.server 3000 --bind 127.0.0.1 --directory frontend
 | 出现 403 或跨源错误 | 核对前端地址的协议、主机和端口，避免混用 `127.0.0.1` 与 `localhost`。请勿禁用浏览器安全检查 |
 | 登录后又回到登录页 | 检查登录响应是否设置了两条 Cookie，`/me` 是否携带访问 Cookie，检查密钥是否匹配、系统时间是否准确 |
 | 连续 401 | 未登录时首页的一次 `/me` 和一次 `/refresh` 均为 401 属正常现象。已登录时检查刷新凭证是否过期，或多个标签页是否同时续期 |
-| 503 或无法连接 | 区分前端 3000、网关 8000、认证服务 8001 和 PostgreSQL 5432 是否分别可用。查看对应终端中的脱敏错误 |
+| 503 或无法连接 | 区分前端 3000、网关 8000、认证服务 8001、工作台服务 8009 和 PostgreSQL 5432 是否分别可用。查看对应终端中的脱敏错误 |
 
 ## 6. 飞书登录配置与验收
 
@@ -149,3 +150,12 @@ python -m http.server 3000 --bind 127.0.0.1 --directory frontend
 网关的 303 表示浏览器已收到跳转指令。诊断时请看认证服务终端内 `Feishu token` 和 `Feishu user_info` 的 HTTP 状态及数字错误码。两次调用均成功后，再检查本站 `/me` 和会话状态。切勿打印响应正文、完整授权链接、Cookie 或密钥。
 
 本地测试无法确认飞书实际批准的用户范围。真实账号授权与跨组织可用性需分别验证。已有账号绑定仍待开发。
+
+## 7. 工作台领域动态验收
+
+1. 运行第 2 节的本机启动器，确认[工作台服务](http://localhost:8009/health)返回正常。登录前请求[领域动态](http://localhost:8000/api/workspace/feed)应返回 401。直接访问 8009 的数据接口应返回 403。
+2. 登录后检查四个面板的最新论文、来源和日期。各自滚动到最后一篇，再切换一个面板的栏目，其他三个面板保持原位置。点击标题或按 Enter，应在新标签页打开对应论文的详情页，原工作台不离开。
+3. 查看“热点动态”以及 AI 和机器学习的“厂商研究”，核对标题与原文。每天北京时间 07:00 开始更新，周末照常，完成后四个领域一起切换。当天重启、刷新、重新登录和次日凌晨均沿用同一份内容。未出新刊的领域保留实际发表日期。
+4. 每期只覆盖一次 `.local/workspace-feed.json`。遇到来源异常时保留相关栏目的上次可用内容，当天不重试。首次离线打开时会提示本地内容，跳转外站仍需要网络。若某个栏目持续显示旧日期，核查[数据来源](development.md#7-工作台领域动态)及服务端日志，网页结构变动也可能影响采集。
+5. 退出后重新访问工作台应返回登录页。第 4 节的自动化测试同时检查已撤销会话、禁用账号和缓存恢复。
+6. 在项目根目录执行 `.\.venv\Scripts\python.exe -m unittest backend.tests.test_workspace_feed.DailyFeedTests -v`，使用临时缓存和模拟时钟验证 07:00 前后、周末、重启补更、并发读取、来源失败和保存失败，无需调整电脑时间。

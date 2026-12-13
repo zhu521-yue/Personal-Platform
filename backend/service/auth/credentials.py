@@ -11,7 +11,7 @@ from cryptography.hazmat.primitives.serialization import load_pem_private_key
 
 from backend.common.config import ACCESS_SECONDS, PRIVATE_DIR
 from backend.common.security import ALGORITHM, AUDIENCE, ISSUER
-from ..model.account import Device
+from backend.model.auth.account import Device
 
 
 class Passwords:

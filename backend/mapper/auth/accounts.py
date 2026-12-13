@@ -3,7 +3,7 @@ from datetime import datetime
 from sqlalchemy import case, select, text
 from sqlalchemy.orm import Session
 
-from ..model.account import Device, Password, RefreshToken, User
+from backend.model.auth.account import Device, Password, RefreshToken, User
 
 
 def create_account(db: Session, name: str, encoded: str) -> User:

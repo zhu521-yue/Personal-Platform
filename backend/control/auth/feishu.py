@@ -2,8 +2,9 @@ from fastapi import APIRouter, Request, Response
 from fastapi.responses import RedirectResponse
 
 from backend.common.config import FRONTEND_ORIGIN
-from ..service.accounts import AccountError
-from ..service.feishu import ATTEMPT_TTL, AuthorizationError
+from backend.service.auth.accounts import AccountError
+from backend.service.auth.feishu import ATTEMPT_TTL, AuthorizationError
+
 from .accounts import cookie_options, write_tokens
 
 PREFIX = "/api/auth/feishu"

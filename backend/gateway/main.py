@@ -1,4 +1,4 @@
-"""仅开放已实现的账号接口。服务地址、转发路径和身份头由网关控制。"""
+"""仅开放已实现的账号和工作台接口。服务地址、转发路径和身份头由网关控制。"""
 
 import logging
 import re
@@ -19,6 +19,7 @@ from backend.common.config import (
     FRONTEND_ORIGIN,
     GATEWAY_SECRET,
     REFRESH_COOKIE,
+    WORKSPACE_ORIGIN,
 )
 from backend.common.security import read_public_key, verify_access
 
@@ -26,6 +27,8 @@ logger = logging.getLogger("uvicorn.error")
 MAX_BODY = 16 * 1024
 TOKEN = re.compile(r"[A-Za-z0-9._~=-]{1,4096}")
 PREFIX = "/api/auth"
+ME = f"{PREFIX}/me"
+FEED = "/api/workspace/feed"
 CREDENTIAL_ROUTES = {f"{PREFIX}/login", f"{PREFIX}/register"}
 FEISHU_LOGIN = f"{PREFIX}/feishu/login"
 FEISHU_CALLBACK = f"{PREFIX}/feishu/callback"
@@ -190,14 +193,18 @@ async def health():
 @app.post(f"{PREFIX}/register")
 @app.post(f"{PREFIX}/refresh")
 @app.post(f"{PREFIX}/logout")
-@app.get(f"{PREFIX}/me")
+@app.get(ME)
 async def auth_proxy(request: Request) -> Response:
-    path = request.scope["route"].path
+    return await forward_auth(request, request.scope["route"].path)
+
+
+async def forward_auth(request: Request, path: str) -> Response:
     if request.method == "POST" and not trusted_origin(request):
         return error(403, "ORIGIN_DENIED", "请求来源未获允许。")
 
     # 仅按接口需要传递本站 Cookie，不转发浏览器提供的身份头或查询字符串。
     headers = {"X-Gateway-Secret": GATEWAY_SECRET}
+    expected_user_id = None
     if path in CREDENTIAL_ROUTES:
         host = request.client.host if request.client else "unknown"
         if not request.app.state.limit.allow(host):
@@ -208,15 +215,15 @@ async def auth_proxy(request: Request) -> Response:
     else:
         access = request.cookies.get(ACCESS_COOKIE, "")
         refresh = request.cookies.get(REFRESH_COOKIE, "")
-        if path == f"{PREFIX}/me":
+        if path == ME:
             try:
-                verify_access(access, request.app.state.public_key)
+                expected_user_id = int(verify_access(access, request.app.state.public_key)["sub"])
             except ValueError:
                 return error(401, "UNAUTHENTICATED", "请重新登录。")
         cookies = []
         if path != f"{PREFIX}/refresh" and TOKEN.fullmatch(access):
             cookies.append(f"{ACCESS_COOKIE}={access}")
-        if path != f"{PREFIX}/me" and TOKEN.fullmatch(refresh):
+        if path != ME and TOKEN.fullmatch(refresh):
             cookies.append(f"{REFRESH_COOKIE}={refresh}")
         if cookies:
             headers["Cookie"] = "; ".join(cookies)
@@ -238,9 +245,37 @@ async def auth_proxy(request: Request) -> Response:
         return unavailable()
     if upstream.status_code >= 500 or upstream.is_redirect:
         return unavailable()
+    if expected_user_id is not None and upstream.status_code == 200:
+        # 认证服务还要确认会话未撤销、账号未停用，且返回的是本次 JWT 对应的用户。
+        try:
+            user_id = upstream.json()["user"]["id"]
+        except (ValueError, KeyError, TypeError):
+            return unavailable()
+        if type(user_id) is not int or user_id != expected_user_id:
+            return unavailable()
     response = Response(content=upstream.content, status_code=upstream.status_code)
     copy_cookies(upstream, response)
     for key, value in upstream.headers.raw:
         if key.lower() in (b"content-type", b"retry-after"):
             response.raw_headers.append((key.lower(), value))
     return response
+
+
+@app.get(FEED)
+async def workspace_feed(request: Request) -> Response:
+    identity = await forward_auth(request, ME)
+    if identity.status_code != 200:
+        if identity.status_code in (401, 403, 413):
+            return identity
+        return unavailable()
+
+    # 领域动态对所有已登录用户相同。工作台服务只需要内部凭证。
+    outgoing = httpx.Request("GET", WORKSPACE_ORIGIN + FEED,
+                             headers={"X-Gateway-Secret": GATEWAY_SECRET})
+    try:
+        upstream = await request.app.state.client.send(outgoing)
+        if upstream.status_code == 200 and isinstance(upstream.json(), dict):
+            return Response(content=upstream.content, media_type="application/json")
+    except (httpx.HTTPError, ValueError):
+        pass
+    return error(503, "SERVICE_UNAVAILABLE", "领域动态暂时不可用，请稍后重试。")

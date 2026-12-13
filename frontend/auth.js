@@ -16,7 +16,7 @@ const auth = (() => {
     if (!enabled) throw new Error("当前为静态预览，尚未连接认证服务。");
     let response;
     try {
-      response = await fetch(gatewayOrigin + "/api/auth/" + route, {
+      response = await fetch(gatewayOrigin + "/api/" + route, {
         method,
         credentials: "include",
         cache: "no-store",
@@ -36,7 +36,8 @@ const auth = (() => {
       error.status = status;
       throw error;
     }
-    if (route === "refresh" || route === "logout") {
+    if (route === "workspace/feed") return response.json();
+    if (route === "auth/refresh" || route === "auth/logout") {
       if (response.status !== 204) throw new Error("服务响应异常，请重试。");
       return;
     }
@@ -60,12 +61,12 @@ const auth = (() => {
   async function checkIdentity() {
     try {
       try {
-        return await request("me", "GET");
+        return await request("auth/me", "GET");
       } catch (error) {
         if (error.status !== 401) throw error;
       }
-      await request("refresh", "POST");
-      return await request("me", "GET");
+      await request("auth/refresh", "POST");
+      return await request("auth/me", "GET");
     } catch (error) {
       if (error.status === 401) return null;
       throw error;
@@ -75,8 +76,17 @@ const auth = (() => {
   return {
     enabled,
     currentUser,
-    authenticate: (register, data) => request(register ? "register" : "login", "POST", data),
-    logout: () => request("logout", "POST"),
+    authenticate: (register, data) => request(register ? "auth/register" : "auth/login", "POST", data),
+    logout: () => request("auth/logout", "POST"),
+    async workspaceFeed() {
+      try {
+        return await request("workspace/feed", "GET");
+      } catch (error) {
+        // 长时间停留后访问凭证可能到期，沿用登录页的跨标签页续期逻辑。
+        if (error.status !== 401 || !await currentUser()) throw error;
+        return request("workspace/feed", "GET");
+      }
+    },
     authorizeFeishu() {
       if (!enabled) return false;
       location.assign(gatewayOrigin + "/api/auth/feishu/login");

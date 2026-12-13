@@ -26,6 +26,7 @@ document.querySelector(".sidebar").addEventListener("click", (event) => {
 });
 
 function reset() {
+  workspaceFeed.clear();
   dialog.close();
   accountName.textContent = "";
   accountButton.removeAttribute("title");
@@ -50,6 +51,7 @@ async function checkUser() {
     accountButton.title = name;
     session.hidden = true;
     workspace.hidden = false;
+    workspaceFeed.start(checkUser);
   } catch (error) {
     statusText.textContent = error.message;
     retry.textContent = error.status === 403 ? "退出登录" : "重新验证";

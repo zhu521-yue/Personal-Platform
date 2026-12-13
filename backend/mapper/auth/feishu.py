@@ -1,7 +1,7 @@
 from sqlalchemy import text
 from sqlalchemy.orm import Session
 
-from ..model.account import FeishuIdentity, User
+from backend.model.auth.account import FeishuIdentity, User
 
 
 def save_attempt(db: Session, app_id: str, state_hash: str, browser_hash: str, ttl: int) -> None:

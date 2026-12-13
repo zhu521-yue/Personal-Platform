@@ -1,4 +1,4 @@
-"""Run the local desktop site and its two independent FastAPI processes."""
+"""Run the desktop site, authentication service, workspace service and gateway."""
 import socket
 import subprocess
 import sys
@@ -56,7 +56,7 @@ def launch(stack: ExitStack, client: httpx.Client, port: int, module: str | None
 
 def main() -> None:
     with ExitStack() as stack, httpx.Client(timeout=2, trust_env=False) as client:
-        for port in (8000, 8001):
+        for port in (8000, 8001, 8009):
             if in_use(port):
                 raise SystemExit(f"Port {port} is in use. Check existing services before launching.")
         reuse_frontend = in_use(3000)
@@ -70,7 +70,8 @@ def main() -> None:
                     raise SystemExit("Port 3000 is not serving this project.")
         setup_db.main()
         children = [
-            launch(stack, client, 8001, "backend.services.auth_service.main"),
+            launch(stack, client, 8001, "backend.control.auth.main"),
+            launch(stack, client, 8009, "backend.control.workspace.main"),
             launch(stack, client, 8000, "backend.gateway.main"),
         ]
         if not reuse_frontend:

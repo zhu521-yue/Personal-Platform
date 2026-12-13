@@ -2,9 +2,9 @@ from fastapi import APIRouter, Request, Response
 from fastapi.responses import JSONResponse
 
 from backend.common.config import ACCESS_COOKIE, REFRESH_COOKIE, SECURE_COOKIE
-from ..model.account import Login, Registration
-from ..service.accounts import LoginResult
-from ..service.credentials import Tokens
+from backend.model.auth.account import Login, Registration
+from backend.service.auth.accounts import LoginResult
+from backend.service.auth.credentials import Tokens
 
 router = APIRouter(prefix="/api/auth")
 cookie_options = {"httponly": True, "secure": SECURE_COOKIE, "samesite": "lax"}
